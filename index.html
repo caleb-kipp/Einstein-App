@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Einstein's Study</title>
+  <!-- Google Fonts - Serif fonts for academic feel -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Libre+Baskerville:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style id="app-style">
+    :root {
+      --parchment: #f5f0e1;
+      --cream: #fbf8f1;
+      --dark-wood: #3c2f2f;
+      --light-wood: #8b5a2b;
+      --text-color: #2c2416;
+      --header-height: 70px;
+      --footer-height: 80px;
+    }
+    
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Libre Baskerville', Georgia, serif;
+      color: var(--text-color);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--parchment);
+    }
+    
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 20px;
+      height: var(--header-height);
+      background-color: var(--dark-wood);
+      color: var(--cream);
+      border-bottom: 3px solid var(--light-wood);
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+    }
+    
+    .header-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    
+    .einstein-portrait {
+      height: 50px;
+      width: 50px;
+      border-radius: 50%;
+      border: 2px solid var(--cream);
+    }
+    
+    .main-container {
+      flex: 1;
+      position: relative;
+      margin-top: var(--header-height);
+      margin-bottom: var(--footer-height);
+      height: calc(100vh - var(--header-height) - var(--footer-height));
+    }
+    
+    .library-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('https://cdn.pixabay.com/photo/2016/02/16/21/07/books-1204029_1280.jpg');
+      background-size: cover;
+      background-position: center;
+      filter: sepia(0.3) brightness(0.7);
+      opacity: 0.5;
+      z-index: -1;
+    }
+    
+    .chat-container {
+      height: 100%;
+      overflow-y: auto;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+      scroll-behavior: smooth;
+    }
+    
+    .chat-container::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    .chat-container::-webkit-scrollbar-track {
+      background: rgba(60, 47, 47, 0.1);
+    }
+    
+    .chat-container::-webkit-scrollbar-thumb {
+      background: var(--light-wood);
+      border-radius: 4px;
+    }
+    
+    .message-container {
+      display: flex;
+      margin-bottom: 20px;
+      max-width: 80%;
+    }
+    
+    .user-message {
+      margin-left: auto;
+      justify-content: flex-end;
+    }
+    
+    .einstein-message {
+      margin-right: auto;
+      justify-content: flex-start;
+    }
+    
+    .message-bubble {
+      padding: 15px;
+      border-radius: 10px;
+      font-size: 16px;
+      line-height: 1.5;
+      box-shadow: 3px 3px 5px rgba(0, 0, 0, 0.2);
+      position: relative;
+    }
+    
+    .user-bubble {
+      background-color: var(--parchment);
+      border-top-right-radius: 0;
+    }
+    
+    .einstein-bubble {
+      background-color: var(--cream);
+      border-top-left-radius: 0;
+    }
+    
+    .einstein-bubble::before {
+      content: "Einstein:";
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-style: italic;
+    }
+    
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--footer-height);
+      background-color: var(--dark-wood);
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      gap: 10px;
+      border-top: 3px solid var(--light-wood);
+      z-index: 10;
+    }
+    
+    .message-input {
+      flex: 1;
+      padding: 12px 20px;
+      border: 2px solid var(--light-wood);
+      border-radius: 25px;
+      font-family: 'Libre Baskerville', Georgia, serif;
+      font-size: 16px;
+      background-color: var(--parchment);
+      color: var(--text-color);
+    }
+    
+    .message-input:focus {
+      outline: none;
+      box-shadow: 0 0 5px rgba(139, 90, 43, 0.5);
+    }
+    
+    .send-button, .export-button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 5px;
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .send-button {
+      background-color: var(--light-wood);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .send-button:hover, .export-button:hover {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+    }
+    
+    .send-button:active, .export-button:active {
+      filter: brightness(0.9);
+      transform: translateY(0);
+    }
+    
+    .send-button::before {
+      content: "";
+      width: 4px;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.2);
+      position: absolute;
+      left: 0;
+      top: 0;
+      border-top-left-radius: 5px;
+      border-bottom-left-radius: 5px;
+    }
+    
+    .export-button {
+      background-color: var(--cream);
+      color: var(--dark-wood);
+      border: 2px solid var(--light-wood);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .loading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .loading-spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(60, 47, 47, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--light-wood);
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    
+    .welcome-message {
+      text-align: center;
+      margin: 30px 0;
+      font-style: italic;
+      color: var(--dark-wood);
+      opacity: 0.8;
+      font-size: 18px;
+    }
+
+    .welcome-quote {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      margin: 20px auto;
+      max-width: 600px;
+      line-height: 1.6;
+      text-align: center;
+      font-style: italic;
+      color: var(--dark-wood);
+      position: relative;
+      padding: 20px;
+    }
+
+    .welcome-quote::before,
+    .welcome-quote::after {
+      content: '"';
+      font-size: 60px;
+      font-family: 'Playfair Display', serif;
+      position: absolute;
+      color: rgba(60, 47, 47, 0.2);
+    }
+
+    .welcome-quote::before {
+      top: -20px;
+      left: 0;
+    }
+
+    .welcome-quote::after {
+      bottom: -50px;
+      right: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <h1 class="header-title">Einstein's Study</h1>
+    <img src="https://cdn.pixabay.com/photo/2016/03/31/19/40/albert-einstein-1295805_960_720.png" alt="Albert Einstein" class="einstein-portrait">
+  </header>
+  
+  <main class="main-container">
+    <div class="library-background"></div>
+    <div class="chat-container" id="chatContainer">
+      <div class="welcome-message">Welcome to a conversation with Albert Einstein</div>
+      <div class="welcome-quote">The important thing is not to stop questioning. Curiosity has its own reason for existing.</div>
+      
+      <div class="message-container einstein-message">
+        <div class="message-bubble einstein-bubble">
+          Hello there! I'm delighted to engage in a conversation about physics, relativity, or any scientific matter that interests you. What would you like to discuss today?
+        </div>
+      </div>
+    </div>
+  </main>
+  
+  <footer class="footer">
+    <input type="text" id="messageInput" class="message-input" placeholder="Ask Einstein about physics..." autocomplete="off">
+    <button id="sendButton" class="send-button">
+      <i class="fas fa-book"></i>
+      Send
+    </button>
+    <button id="exportButton" class="export-button">
+      <i class="fas fa-scroll"></i>
+      Export
+    </button>
+  </footer>
+  
+  <script id="app-script">
+    document.addEventListener('DOMContentLoaded', function() {
+      const chatContainer = document.getElementById('chatContainer');
+      const messageInput = document.getElementById('messageInput');
+      const sendButton = document.getElementById('sendButton');
+      const exportButton = document.getElementById('exportButton');
+      
+      // Function to add a new message to the chat
+      function addMessage(text, isUser = false) {
+        const messageContainer = document.createElement('div');
+        messageContainer.className = `message-container ${isUser ? 'user-message' : 'einstein-message'}`;
+        
+        const messageBubble = document.createElement('div');
+        messageBubble.className = `message-bubble ${isUser ? 'user-bubble' : 'einstein-bubble'}`;
+        messageBubble.textContent = text;
+        
+        messageContainer.appendChild(messageBubble);
+        chatContainer.appendChild(messageContainer);
+        
+        // Scroll to the bottom of the chat
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        
+        return messageContainer;
+      }
+      
+      // Function to handle sending a message
+      function sendMessage() {
+        const text = messageInput.value.trim();
+        if (!text) return;
+        
+        // Add user message
+        addMessage(text, true);
+        messageInput.value = '';
+        
+        // Create loading message
+        const loadingContainer = document.createElement('div');
+        loadingContainer.className = 'message-container einstein-message';
+        
+        const loadingBubble = document.createElement('div');
+        loadingBubble.className = 'message-bubble einstein-bubble loading';
+        
+        const loadingSpinner = document.createElement('div');
+        loadingSpinner.className = 'loading-spinner';
+        
+        const loadingText = document.createElement('span');
+        loadingText.textContent = 'Thinking...';
+        
+        loadingBubble.appendChild(loadingSpinner);
+        loadingBubble.appendChild(loadingText);
+        loadingContainer.appendChild(loadingBubble);
+        chatContainer.appendChild(loadingContainer);
+        
+        // Scroll to the bottom of the chat
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        
+        // Simulate API call (to be replaced with actual API later)
+        setTimeout(() => {
+          // Remove loading message
+          chatContainer.removeChild(loadingContainer);
+          
+          // Add Einstein's response (placeholder for API response)
+          addMessage("This is a prototype. When fully implemented, I'll respond to your questions about physics and science with Einstein's perspective.");
+        }, 1500);
+      }
+      
+      // Function to export chat transcript
+      function exportTranscript() {
+        const messages = document.querySelectorAll('.message-bubble');
+        let transcript = "Einstein's Study - Chat Transcript\n\n";
+        
+        messages.forEach((message) => {
+          if (message.classList.contains('user-bubble')) {
+            transcript += `You: ${message.textContent}\n\n`;
+          } else if (message.classList.contains('einstein-bubble') && !message.classList.contains('loading')) {
+            // Remove the "Einstein:" prefix from the actual text content
+            let content = message.textContent.replace("Einstein:", "");
+            transcript += `Einstein: ${content}\n\n`;
+          }
+        });
+        
+        // Create a blob and download it
+        const blob = new Blob([transcript], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'einstein-conversation.txt';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+      
+      // Event listeners
+      sendButton.addEventListener('click', sendMessage);
+      
+      messageInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          sendMessage();
+        }
+      });
+      
+      exportButton.addEventListener('click', exportTranscript);
+    });
+  </script>
+</body>
+</html>
